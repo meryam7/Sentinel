@@ -21,6 +21,8 @@ Sentinel imports server, authentication, application and firewall logs, normaliz
 - **Teams:** organizations, workspaces, administrator and analyst roles, invitations and an audit log.
 - **Live interface:** WebSocket updates, notifications, comparison with the previous period, black and white light and dark themes.
 
+**Live demo:** https://sentinel-ejrp.onrender.com (free hosting: the first visit can take a minute)
+
 ## Run it with Docker
 
 You need Docker with Compose, and about 3 GB of free disk space.

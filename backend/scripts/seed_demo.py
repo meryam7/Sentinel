@@ -6,6 +6,7 @@ Only what a user could do in the interface happens here: detections come from th
 """
 import argparse
 import secrets
+import ssl
 import sys
 import time
 from pathlib import Path
@@ -24,7 +25,8 @@ def main() -> None:
     p.add_argument("--timeout", type=int, default=120, help="seconds to wait for each file; raise it on small hosts")
     a = p.parse_args()
     password = a.password or secrets.token_urlsafe(12)
-    http = httpx.Client(base_url=a.url, timeout=60)
+    # The system trust store, so that networks with their own certificate authority work too.
+    http = httpx.Client(base_url=a.url, timeout=60, verify=ssl.create_default_context())
 
     def call(method: str, url: str, **kwargs):
         r = http.request(method, url, **kwargs)
