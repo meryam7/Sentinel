@@ -1,0 +1,15 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+backend/var/
+node_modules/
+dist/
+
+# Saved pages and exports that are not part of the project
+design/
+docs/SECURITY.pdf
+*.tsbuildinfo

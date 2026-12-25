@@ -1,0 +1,82 @@
+name: sentinel
+
+x-backend: &backend
+  build: ./backend
+  image: sentinel-backend
+  restart: unless-stopped
+  environment: &env
+    ENVIRONMENT: production
+    DATABASE_URL: postgresql://sentinel:${POSTGRES_PASSWORD:?Copy .env.example to .env and set POSTGRES_PASSWORD}@db:5432/sentinel
+    REDIS_URL: redis://redis:6379/0
+    SECRET_KEY: ${SECRET_KEY:?Copy .env.example to .env and set SECRET_KEY}
+    MODEL_SIGNING_KEY: ${MODEL_SIGNING_KEY:-}
+    COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-true}
+    MAX_UPLOAD_MB: 25
+    # Only the web container can reach the API, and it overwrites X-Forwarded-For.
+    FORWARDED_ALLOW_IPS: "*"
+  volumes: [uploads:/data/uploads]
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sentinel
+      POSTGRES_DB: sentinel
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: [postgres:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sentinel -d sentinel"]
+      interval: 5s
+      retries: 12
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 12
+
+  migrate:
+    <<: *backend
+    restart: "no"
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    <<: *backend
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=3)"]
+      interval: 10s
+      start_period: 20s
+      retries: 6
+
+  worker:
+    <<: *backend
+    # -B also runs the schedule that recovers interrupted jobs. Keep a single worker container with -B.
+    command: ["celery", "-A", "app.tasks:celery_app", "worker", "-B", "-s", "/tmp/celerybeat", "--concurrency", "2", "--loglevel", "info"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  web:
+    build: ./frontend
+    image: sentinel-web
+    restart: unless-stopped
+    ports: ["127.0.0.1:${WEB_PORT:-8080}:8080"]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  postgres:
+  uploads:

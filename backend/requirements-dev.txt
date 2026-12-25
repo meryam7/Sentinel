@@ -1,0 +1,8 @@
+-r requirements.txt
+pytest==9.2.0
+pytest-cov==7.1.0
+httpx==0.29.0
+fakeredis==2.42.0
+ruff==0.17.8
+# Optional: an embedded PostgreSQL for machines without Docker (Python 3.12 or older).
+pgserver==0.1.4; python_version < "3.13"

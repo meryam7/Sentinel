@@ -1,0 +1,108 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource/ibm-plex-mono/400.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Black and white only. Shade never carries meaning alone: icons, text and line style do. */
+:root {
+  color-scheme: light;
+  --page: #f4f4f4;
+  --surface: #ffffff;
+  --raised: #f7f7f7;
+  --line: #dcdcdc;
+  --line-strong: #767676;
+  --ink: #000000;
+  --muted: #595959;
+  --accent: #000000;
+  --accent-ink: #ffffff;
+  --accent-wash: #e6e6e6;
+  --danger: #000000;
+  --ok: #000000;
+  --series-1: #000000;
+  --series-2: #5c5c5c;
+  --series-3: #9a9a9a;
+  --series-4: #d0d0d0;
+  --sev-critical: #000000;
+  --sev-critical-ink: #ffffff;
+  --sev-high: #4a4a4a;
+  --sev-high-ink: #ffffff;
+  --sev-medium: #8c8c8c;
+  --sev-medium-ink: #000000;
+  --sev-low: #b8b8b8;
+  --sev-low-ink: #000000;
+  --sev-info: #dedede;
+  --sev-info-ink: #000000;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #000000;
+  --surface: #0d0d0d;
+  --raised: #1a1a1a;
+  --line: #2e2e2e;
+  --line-strong: #7d7d7d;
+  --ink: #ffffff;
+  --muted: #a6a6a6;
+  --accent: #ffffff;
+  --accent-ink: #000000;
+  --accent-wash: #2b2b2b;
+  --danger: #ffffff;
+  --ok: #ffffff;
+  --series-1: #ffffff;
+  --series-2: #a8a8a8;
+  --series-3: #6e6e6e;
+  --series-4: #424242;
+  --sev-critical: #ffffff;
+  --sev-critical-ink: #000000;
+  --sev-high: #bdbdbd;
+  --sev-high-ink: #000000;
+  --sev-medium: #8a8a8a;
+  --sev-medium-ink: #000000;
+  --sev-low: #505050;
+  --sev-low-ink: #ffffff;
+  --sev-info: #333333;
+  --sev-info-ink: #ffffff;
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-wash: var(--accent-wash);
+  --color-danger: var(--danger);
+  --color-ok: var(--ok);
+}
+
+@utility link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+  &:hover { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+}
+
+@layer base {
+  * { border-color: var(--line); }
+  body { @apply bg-page font-sans text-sm text-ink antialiased; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button:not(:disabled), select, summary { cursor: pointer; }
+  h1 { @apply text-xl font-semibold tracking-tight text-balance; }
+  h2 { @apply text-sm font-semibold; }
+  dialog { color: inherit; }
+  dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+  th { @apply text-left text-xs font-medium text-muted; }
+}
+
+.recharts-surface:focus, .recharts-wrapper :focus { outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}

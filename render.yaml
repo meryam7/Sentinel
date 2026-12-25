@@ -1,0 +1,32 @@
+# Render Blueprint: one free web service. Dashboard > New > Blueprint > this repository.
+# Values marked sync: false are typed in the dashboard and never committed.
+services:
+  - type: web
+    name: sentinel
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL # Neon connection string, with connection pooling turned off
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: MODEL_SIGNING_KEY
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: CLIENT_IP_HEADER
+        value: CF-Connecting-IP
+      - key: ALLOW_REGISTRATION
+        value: "true"
+      # Kept small for 512 MB of memory and a 1 GB database.
+      - key: MAX_UPLOAD_MB
+        value: "5"
+      - key: MAX_RECORDS_PER_FILE
+        value: "50000"
+      - key: UPLOAD_RATE_PER_HOUR
+        value: "20"
