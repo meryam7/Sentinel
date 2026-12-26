@@ -5,6 +5,7 @@
 | Area | Control |
 |---|---|
 | Passwords | Argon2id, at least 12 characters. Unknown accounts take the same time and give the same answer as wrong passwords. |
+| Password reset | Six-digit code by e-mail, valid for 10 minutes and 5 attempts, at most 10 codes a day per account. Stored as a keyed hash. The answer does not reveal whether an account exists. A reset ends all sessions. |
 | Access tokens | JWT, 15 minutes, kept in browser memory only. Changing the password or signing out everywhere revokes them at once. |
 | Refresh tokens | Random, stored as hashes, in an `HttpOnly`, `SameSite=Strict` cookie. Rotated on every use; reusing an old one ends the session. |
 | Tenant isolation | Organization and workspace come from the URL and are checked against the caller's membership on every request. Other tenants' objects answer 404. |
@@ -32,7 +33,9 @@
 
 ## Known limits
 
-- No multi-factor authentication, single sign-on or password reset by e-mail.
+- No multi-factor authentication or single sign-on.
+- E-mail addresses are not confirmed at registration. An account with a mistyped address cannot be recovered by e-mail.
+- Someone who knows an address can use up its daily reset codes, which delays a reset but gives no access.
 - Credential masking uses patterns and cannot recognize every format. Clean logs that contain secrets before importing them.
 - Audit entries cannot be changed through the application, but a database administrator can change them.
 - Tenant isolation is enforced in the application, not with PostgreSQL row-level security.

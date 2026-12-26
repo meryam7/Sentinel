@@ -44,6 +44,16 @@ class PasswordIn(In):
     new_password: Password
 
 
+class ForgotPasswordIn(In):
+    email: EmailStr
+
+
+class ResetPasswordIn(In):
+    email: EmailStr
+    code: str = Field(pattern=r"^[0-9]{6}$")
+    new_password: Password
+
+
 class UserSettings(In):
     theme: Literal["system", "light", "dark"] = "system"
     notify_min_severity: Severity = "low"

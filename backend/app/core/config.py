@@ -29,6 +29,10 @@ class Settings(BaseSettings):
     # Folder with the built interface. Set it to serve the interface and the API from one process.
     static_dir: Path | None = None
 
+    # Outgoing e-mail, used only for password reset codes. Both values are needed; see "E-mail" in the README.
+    brevo_api_key: str = ""
+    mail_from: str = ""
+
     upload_dir: Path = Path("var/uploads")
     max_upload_mb: int = 25
     max_records_per_file: int = 250_000
@@ -58,6 +62,10 @@ class Settings(BaseSettings):
     @property
     def max_upload_bytes(self) -> int:
         return self.max_upload_mb * 1024 * 1024
+
+    @property
+    def mail_enabled(self) -> bool:
+        return bool(self.brevo_api_key.strip() and self.mail_from.strip())
 
     @property
     def signing_key(self) -> bytes:

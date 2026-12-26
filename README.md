@@ -76,6 +76,15 @@ To use separate workers, set `REDIS_URL` and run `python -m celery -A app.tasks:
 
 Migrations run at each start. The free service sleeps after 15 minutes without visitors, and the next visit takes about a minute to wake it. Run a single instance: this mode has no Redis. Set `ALLOW_REGISTRATION` to `false` to accept invited people only.
 
+## E-mail for forgotten passwords
+
+"Forgot password?" on the sign-in page sends a 6-digit code. It uses the free plan of [Brevo](https://www.brevo.com), over HTTPS because Render's free plan blocks SMTP.
+
+1. In Brevo, add and confirm a sender address under **Senders**, and create an API key under **SMTP & API**.
+2. Set `BREVO_API_KEY` to the key and `MAIL_FROM` to the confirmed address.
+
+Without them, the page says that password reset is not set up. In development the code is written to the API log instead.
+
 ## Load the demonstration data
 
 With the application running:
@@ -112,4 +121,4 @@ Interactive API documentation is served at `/api/docs`.
 
 ## Stack
 
-React 19, TypeScript, Vite, Tailwind CSS, Recharts and React Flow. FastAPI, SQLAlchemy, PostgreSQL, Redis and Celery. pandas and scikit-learn. All dependencies are free and open source, and no external service is contacted.
+React 19, TypeScript, Vite, Tailwind CSS, Recharts and React Flow. FastAPI, SQLAlchemy, PostgreSQL, Redis and Celery. pandas and scikit-learn. All dependencies are free and open source, and no external service is contacted, except Brevo when password reset e-mails are set up.

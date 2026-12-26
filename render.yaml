@@ -23,6 +23,11 @@ services:
         value: CF-Connecting-IP
       - key: ALLOW_REGISTRATION
         value: "true"
+      # Password reset e-mails; see "E-mail" in the README.
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
       # Kept small for 512 MB of memory and a 1 GB database.
       - key: MAX_UPLOAD_MB
         value: "5"

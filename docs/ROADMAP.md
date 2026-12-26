@@ -17,6 +17,6 @@ Written before the code; the status column records what has been delivered.
 ## Not included
 
 - Live collectors or agents. Data enters by file upload only; Sentinel never scans or connects to monitored hosts.
-- Outbound e-mail. Invitations produce a one-time link that an administrator shares.
-- Password reset by e-mail, MFA and SSO.
+- E-mail other than password reset codes. Invitations produce a one-time link that an administrator shares.
+- MFA and SSO.
 - Data retention jobs and table partitioning, which would be needed for very large event volumes.

@@ -1,18 +1,28 @@
 import uuid
 from datetime import UTC, datetime, timedelta
 
-from fastapi import APIRouter, Cookie, Header, HTTPException, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Cookie, Header, HTTPException, Request, Response
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.deps import DB, CurrentUser
-from app.api.schemas import LoginIn, MeOut, PasswordIn, ProfileIn, RegisterIn, TokenOut, UserOut
+from app.api.schemas import (
+    ForgotPasswordIn,
+    LoginIn,
+    MeOut,
+    PasswordIn,
+    ProfileIn,
+    RegisterIn,
+    ResetPasswordIn,
+    TokenOut,
+    UserOut,
+)
 from app.core.config import get_settings
 from app.core.ratelimit import client_ip, hit
 from app.core.security import create_access_token, hash_password, hash_token, new_opaque_token, verify_password
 from app.models import Invitation, Membership, Organization, RefreshToken, User, Workspace
-from app.services import audit
+from app.services import audit, mail, password_reset
 from app.services.notifications import DEFAULT_USER_SETTINGS
 from app.services.orgs import create_organization
 
@@ -37,6 +47,7 @@ def _revoke_all(db: Session, user: User) -> None:
     user.token_version += 1
     db.execute(update(RefreshToken).where(RefreshToken.user_id == user.id, RefreshToken.revoked_at.is_(None))
                .values(revoked_at=datetime.now(UTC)))
+    password_reset.cancel(db, user.id)
 
 
 @router.post("/register", status_code=201)
@@ -97,6 +108,32 @@ def login(body: LoginIn, request: Request, response: Response, db: DB) -> TokenO
     token = _issue(db, response, user)
     db.commit()
     return token
+
+
+@router.post("/password/forgot", status_code=202)
+def forgot_password(body: ForgotPasswordIn, request: Request, background: BackgroundTasks) -> None:
+    """Sends a verification code. The answer is the same whether or not the account exists."""
+    if not mail.available():
+        raise HTTPException(503, "Password reset by e-mail is not set up on this server. Ask its administrator.")
+    ip, email = client_ip(request), body.email.lower()
+    hit("forgot-ip", ip, 10, 3600)
+    hit("forgot-account", hash_token(email)[:32], 3, 900)
+    background.add_task(password_reset.request, email, ip)
+
+
+@router.post("/password/reset", status_code=204)
+def reset_password(body: ResetPasswordIn, request: Request, db: DB) -> None:
+    """Sets a new password with the code from the e-mail and ends all sessions."""
+    ip = client_ip(request)
+    hit("reset-ip", ip, 10, 60)
+    user = password_reset.verify(db, body.email.lower(), body.code)
+    if user is None:
+        db.commit()
+        raise HTTPException(400, "This code is incorrect or has expired. Check it, or ask for a new one.")
+    user.password_hash = hash_password(body.new_password)
+    _revoke_all(db, user)
+    password_reset.record(db, "auth.password_reset", user, ip)
+    db.commit()
 
 
 @router.post("/refresh")

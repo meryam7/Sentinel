@@ -24,7 +24,13 @@ erDiagram
   events ||--o{ incident_events : "cited by"
   incidents ||--o{ incident_notes : has
   incidents ||--o{ incident_history : logs
+  users ||--o{ password_resets : requests
 
+  password_resets { uuid id PK
+    uuid user_id FK
+    string code_hash
+    int attempts
+    timestamptz expires_at }
   users { uuid id PK
     string email UK
     string password_hash

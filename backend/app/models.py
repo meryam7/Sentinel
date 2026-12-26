@@ -125,6 +125,18 @@ class RefreshToken(Base):
     created_at: Mapped[datetime] = ts(default=now)
 
 
+class PasswordReset(Base):
+    """A code sent by e-mail. Only the newest unused one of a user is valid."""
+    __tablename__ = "password_resets"
+    id: Mapped[uuid.UUID] = uid_pk()
+    user_id: Mapped[uuid.UUID] = fk("users.id", index=True)
+    code_hash: Mapped[str] = mapped_column(String(64))
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    expires_at: Mapped[datetime] = ts()
+    used_at: Mapped[datetime | None] = ts(nullable=True)
+    created_at: Mapped[datetime] = ts(default=now)
+
+
 class AuditLog(Base):
     __tablename__ = "audit_logs"
     __table_args__ = (Index("ix_audit_org_created", "org_id", "created_at"),)

@@ -4,7 +4,7 @@ import { Layout, Logo } from "./components/Layout";
 import { Button, Empty, Loading } from "./components/ui";
 import { useSession } from "./lib/session";
 import { AuditPage } from "./pages/Audit";
-import { AuthPage } from "./pages/Auth";
+import { AuthPage, ForgotPasswordPage } from "./pages/Auth";
 import { EventsPage } from "./pages/Events";
 import { FindingsPage } from "./pages/Findings";
 import { IncidentPage, IncidentsPage } from "./pages/Incidents";
@@ -57,6 +57,7 @@ export function App() {
     <Routes>
       <Route path="/login" element={<AuthPage key="login" mode="login" />} />
       <Route path="/register" element={<AuthPage key="register" mode="register" />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route element={<RequireSession />}>
         <Route index element={<Home />} />
         <Route path="/w/:wsId" element={<WorkspaceGate />}>

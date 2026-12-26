@@ -19,6 +19,7 @@ Send the returned `access_token` as `Authorization: Bearer <token>`. Browsers re
 | Method and path | Purpose |
 |---|---|
 | `POST /api/auth/register`, `login`, `refresh`, `logout`, `logout-all` | Account and session |
+| `POST /api/auth/password/forgot`, `reset` | Send a verification code by e-mail, set a new password with it |
 | `GET, PATCH /api/auth/me`, `POST /api/auth/me/password` | Profile, settings, password |
 | `POST /api/orgs`, `GET {org}`, `PATCH {org}` **A** | Organizations and alert policy |
 | `POST {org}/workspaces` **A**, `PATCH, DELETE {ws}` **A** | Workspaces |
