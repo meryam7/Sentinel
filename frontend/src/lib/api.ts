@@ -6,23 +6,28 @@ export class ApiError extends Error {
 
 // The access token lives in memory only. The refresh token is an HttpOnly cookie that scripts cannot read.
 let token: string | null = null;
+// Counts sign-ins and sign-outs, so that a refresh started before one cannot undo it.
+let session = 0;
 let refreshing: Promise<boolean> | null = null;
 let onSignedOut: () => void = () => {};
 
 export const getToken = () => token;
-export const setToken = (value: string | null) => { token = value; };
+export const setToken = (value: string | null) => { token = value; session++; };
 export const setSignedOutHandler = (handler: () => void) => { onSignedOut = handler; };
 
 async function requestRefresh(): Promise<boolean> {
+  const started = session;
   for (const wait of [0, 400]) {
     // A second tab may have rotated the cookie a moment ago, so one retry uses the new one.
     if (wait) await new Promise((r) => setTimeout(r, wait));
     const r = await fetch("/api/auth/refresh", { method: "POST", headers: { "X-Requested-With": "sentinel" } });
     if (r.ok) {
-      token = (await r.json()).access_token;
-      return true;
+      const { access_token } = await r.json();
+      if (session === started) token = access_token;
+      return token !== null;
     }
     const message = await errorMessage(r); // reading the body also releases the connection
+    if (session !== started) return token !== null;
     if (r.status !== 401) throw new ApiError(r.status, message);
   }
   token = null;

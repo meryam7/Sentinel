@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useParams } from "react-router";
-import { api, refresh, setSignedOutHandler, setToken } from "./api";
+import { api, getToken, refresh, setSignedOutHandler, setToken } from "./api";
 import { setTimeZone } from "./format";
 import { applyTheme } from "./theme";
 import type { Me } from "./types";
@@ -21,7 +21,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setSignedOutHandler(() => { setHasToken(false); client.clear(); });
-    refresh().then(setHasToken, () => setFailed(true));
+    refresh().then(setHasToken, () => { if (!getToken()) setFailed(true); });
   }, [client]);
 
   const me = useQuery({ queryKey: ["me"], queryFn: () => api.get<Me>("/api/auth/me"), enabled: hasToken === true });

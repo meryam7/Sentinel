@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildGraph } from "../components/EvidenceGraph";
-import { api, ApiError, getToken, query, setSignedOutHandler, setToken } from "./api";
+import { api, ApiError, getToken, query, refresh, setSignedOutHandler, setToken } from "./api";
 import { change, compact, dateTime, fileSize, label, plural, share, setTimeZone } from "./format";
 import { accountSummary, headline } from "./summary";
 import { initialChoices, review, toMapping } from "./mapping";
@@ -51,6 +51,15 @@ describe("api client", () => {
     await Promise.all([api.get("/api/a"), api.get("/api/b")]);
     expect(fetchMock.mock.calls.filter(([url]) => url === "/api/auth/refresh")).toHaveLength(1);
     expect(getToken()).toBe("new");
+  });
+  it("keeps a sign-in that finishes while an older refresh is still running", async () => {
+    let answer: (r: Response) => void = () => {};
+    fetchMock.mockImplementation(() => new Promise((resolve) => { answer = resolve; }));
+    const older = refresh();
+    setToken("signed in");
+    answer(reply(401, { detail: "no" }));
+    expect(await older).toBe(true);
+    expect(getToken()).toBe("signed in");
   });
   it("signs out when the session cannot be refreshed", async () => {
     const signedOut = vi.fn();
