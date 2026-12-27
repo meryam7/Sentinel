@@ -19,7 +19,7 @@ Sentinel imports server, authentication, application and firewall logs, normaliz
 - **Anomaly model:** an Isolation Forest per workspace, with versions, adjustable thresholds, a comparison with LOF and DBSCAN, and an explanation for each flagged window.
 - **Incidents:** assignment, notes, evidence, a controlled status workflow, full history, and PDF or JSON export.
 - **Teams:** organizations, workspaces, administrator and analyst roles, invitations and an audit log.
-- **Live interface:** WebSocket updates, notifications, comparison with the previous period, black and white light and dark themes.
+- **Live interface:** WebSocket updates, notifications, comparison with the previous period, light and dark themes.
 
 **Live demo:** https://sentinel-ejrp.onrender.com (free hosting: the first visit can take a minute)
 
@@ -78,12 +78,12 @@ Migrations run at each start. The free service sleeps after 15 minutes without v
 
 ## E-mail for forgotten passwords
 
-"Forgot password?" on the sign-in page sends a 6-digit code. It uses the free plan of [Brevo](https://www.brevo.com), over HTTPS because Render's free plan blocks SMTP.
+"Forgot password?" on the sign-in page sends a 6-digit code over HTTPS, because Render's free plan blocks SMTP. Two services with a free plan are supported:
 
-1. In Brevo, add and confirm a sender address under **Senders**, and create an API key under **SMTP & API**.
-2. Set `BREVO_API_KEY` to the key and `MAIL_FROM` to the confirmed address.
+- **[Resend](https://resend.com):** set `RESEND_API_KEY`. To write to every user, also verify a domain you own in Resend and set `MAIL_FROM` to an address on it. Without a domain, Resend delivers only to the address of your own Resend account.
+- **[Brevo](https://www.brevo.com):** needs no domain. Confirm a sender address under **Senders**, then set `BREVO_API_KEY` and set `MAIL_FROM` to that address.
 
-Without them, the page says that password reset is not set up. In development the code is written to the API log instead.
+Without either, the page says that password reset is not set up. In development the code is written to the API log instead.
 
 ## Load the demonstration data
 
@@ -121,4 +121,4 @@ Interactive API documentation is served at `/api/docs`.
 
 ## Stack
 
-React 19, TypeScript, Vite, Tailwind CSS, Recharts and React Flow. FastAPI, SQLAlchemy, PostgreSQL, Redis and Celery. pandas and scikit-learn. All dependencies are free and open source, and no external service is contacted, except Brevo when password reset e-mails are set up.
+React 19, TypeScript, Vite, Tailwind CSS, Recharts and React Flow. FastAPI, SQLAlchemy, PostgreSQL, Redis and Celery. pandas and scikit-learn. All dependencies are free and open source, and no external service is contacted, except Resend or Brevo when password reset e-mails are set up.

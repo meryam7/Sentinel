@@ -121,7 +121,7 @@ export function Layout() {
     <div className="lg:grid lg:min-h-dvh lg:grid-cols-[15rem_minmax(0,1fr)]">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-surface focus:px-3 focus:py-2">Skip to content</a>
       {menu && <button aria-label="Close menu" className="fixed inset-0 z-30 bg-black/50 lg:hidden" onClick={() => setMenu(false)} />}
-      <aside data-theme="dark" className={`text-ink ${menu ? "flex" : "hidden"} fixed inset-y-0 left-0 z-40 w-64 flex-col gap-5 border-r bg-surface p-3 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-auto`}>
+      <aside data-theme="dark" className={`text-ink ${menu ? "flex" : "hidden"} fixed inset-y-0 left-0 z-40 w-64 flex-col gap-5 border-r bg-surface glow p-3 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-auto`}>
         <div className="px-3 pt-2"><Logo /></div>
         <div className="space-y-1 px-1">
           <label htmlFor="workspace" className="block px-2 text-xs text-muted">Workspace</label>

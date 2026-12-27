@@ -10,7 +10,7 @@ Written before the code; the status column records what has been delivered.
 | 3 | Seven rule types, per-organization thresholds, idempotent findings | Done |
 | 4 | Feature windows, Isolation Forest, LOF and DBSCAN comparison, versioning, thresholds, supervised benchmark | Done |
 | 5 | Incidents: state machine, assignment, notes, evidence, history, PDF/JSON export | Done |
-| 6 | Manager overview with file management, dashboard, historical comparison, WebSocket updates, notifications, black and white light and dark themes | Done |
+| 6 | Manager overview with file management, dashboard, historical comparison, WebSocket updates, notifications, light and dark themes | Done |
 | 7 | Unit and integration tests against real PostgreSQL, CI | Done |
 | 8 | Docker images, Compose stack, manual setup, documentation | Done |
 

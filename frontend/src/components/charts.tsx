@@ -127,8 +127,8 @@ export function Sparkline({ values }: { values: number[] }) {
   const points = values.map((v, i) => `${(i / (values.length - 1)) * 100},${29 - (v / max) * 27}`);
   return (
     <svg viewBox="0 0 100 30" preserveAspectRatio="none" className="h-9 w-full" aria-hidden>
-      <polygon points={`0,30 ${points.join(" ")} 100,30`} fill="var(--ink)" opacity={0.12} />
-      <polyline points={points.join(" ")} fill="none" stroke="var(--ink)" strokeWidth={1.5} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+      <polygon points={`0,30 ${points.join(" ")} 100,30`} fill="var(--series-1)" opacity={0.16} />
+      <polyline points={points.join(" ")} fill="none" stroke="var(--series-1)" strokeWidth={1.5} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -138,7 +138,7 @@ export function StatTile({ name, value, note, icon: Icon, to, trend }: {
 }) {
   const body = (
     <>
-      <span className="absolute top-0 right-0 grid size-10 place-items-center rounded-tr-xl rounded-bl-xl bg-accent-wash"><Icon className="size-4.5" aria-hidden /></span>
+      <span className="absolute top-0 right-0 grid size-10 place-items-center rounded-tr-xl rounded-bl-xl bg-accent-wash text-(--link)"><Icon className="size-4.5" aria-hidden /></span>
       <span className="block pr-10 text-xs text-muted">{name}</span>
       <span className="mt-1.5 block text-3xl font-semibold tracking-tight" title={number(value)}>{compact(value)}</span>
       <span className="mt-1 block min-h-4 text-xs text-muted">{note}</span>
@@ -199,7 +199,7 @@ export function Heatmap({ cells }: { cells: HeatCell[] }) {
             const n = value.get(d * 24 + h) ?? 0;
             // A square root keeps small counts visible next to one large burst.
             return <span key={`${d}-${h}`} title={`${name} ${clock(h)}: ${plural(n, "failed sign-in")}`} className="h-5 rounded-[3px] bg-raised"
-              style={n ? { background: `color-mix(in srgb, var(--ink) ${Math.round(18 + 82 * Math.sqrt(n / top.failed))}%, var(--surface))` } : undefined} />;
+              style={n ? { background: `color-mix(in srgb, var(--series-1) ${Math.round(18 + 82 * Math.sqrt(n / top.failed))}%, var(--surface))` } : undefined} />;
           }),
         ])}
         <span />

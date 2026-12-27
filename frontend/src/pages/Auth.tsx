@@ -124,10 +124,12 @@ export function ForgotPasswordPage() {
 
 function Frame({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 px-4 py-10">
-      <Logo />
-      <div className="space-y-5 rounded-lg border bg-surface p-6"><h1>{title}</h1>{children}</div>
-      <p className="text-xs text-muted">Sentinel analyzes logs you import. It does not scan or contact other systems.</p>
-    </main>
+    <div className="glow">
+      <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 px-4 py-10">
+        <Logo />
+        <div className="space-y-5 rounded-xl border bg-surface p-6 shadow-xl shadow-accent/10"><h1>{title}</h1>{children}</div>
+        <p className="text-xs text-muted">Sentinel analyzes logs you import. It does not scan or contact other systems.</p>
+      </main>
+    </div>
   );
 }

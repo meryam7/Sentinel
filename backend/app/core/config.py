@@ -29,7 +29,9 @@ class Settings(BaseSettings):
     # Folder with the built interface. Set it to serve the interface and the API from one process.
     static_dir: Path | None = None
 
-    # Outgoing e-mail, used only for password reset codes. Both values are needed; see "E-mail" in the README.
+    # Outgoing e-mail, used only for password reset codes. See "E-mail" in the README.
+    # Set one key. Resend is used when both are set.
+    resend_api_key: str = ""
     brevo_api_key: str = ""
     mail_from: str = ""
 
@@ -65,7 +67,7 @@ class Settings(BaseSettings):
 
     @property
     def mail_enabled(self) -> bool:
-        return bool(self.brevo_api_key.strip() and self.mail_from.strip())
+        return bool(self.resend_api_key.strip() or (self.brevo_api_key.strip() and self.mail_from.strip()))
 
     @property
     def signing_key(self) -> bytes:

@@ -120,7 +120,7 @@ function Content({ d, fileId, openAccount }: { d: Data; fileId: string; openAcco
                   <td className="max-w-56"><button className="link text-left font-medium break-all" onClick={() => openAccount(a.username)}>{a.username}</button>
                     <span className="block text-xs whitespace-nowrap text-muted">last {shortDateTime(a.last_failure)}</span></td>
                   <td><span className="flex items-center gap-3"><span className="w-10 text-right font-semibold tabular-nums">{number(a.failed)}</span>
-                    <span className="h-2.5 w-20" aria-hidden><span className="block h-full rounded-r bg-ink" style={{ width: `${(a.failed / most) * 100}%` }} /></span></span></td>
+                    <span className="h-2.5 w-20" aria-hidden><span className="block h-full rounded-r bg-accent" style={{ width: `${(a.failed / most) * 100}%` }} /></span></span></td>
                   <td className="tabular-nums">{number(a.succeeded)}</td>
                   <td>{a.top_address ? <><Mono>{a.top_address}</Mono><span className="block text-xs text-muted">{a.addresses > 1 ? `and ${number(a.addresses - 1)} other${a.addresses === 2 ? "" : "s"}` : "the only address"}</span></> : "Not recorded"}</td>
                   <td><Outcome a={a} /></td>
@@ -152,7 +152,7 @@ function Content({ d, fileId, openAccount }: { d: Data; fileId: string; openAcco
             <p className="mt-3 text-xs text-muted">A finding is activity worth a look, not proof of an attack.</p>
           </Panel>
           {d.sources.length > 0 && <Panel title="Addresses with the most failures">
-            <BarList items={d.sources.map((s) => ({ key: s.src_ip, value: s.failed, color: "var(--ink)",
+            <BarList items={d.sources.map((s) => ({ key: s.src_ip, value: s.failed, color: "var(--series-1)",
               label: <Link className="link" to={`${base}/events?src_ip=${encodeURIComponent(s.src_ip)}&category=authentication&outcome=failure${fileId ? `&ingestion_id=${fileId}` : period}`}><Mono>{s.src_ip}</Mono></Link> }))} />
           </Panel>}
         </div>

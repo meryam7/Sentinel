@@ -124,7 +124,7 @@ def test_without_mail_settings_the_answer_is_clear(client, admin):
     assert "not set up" in forgot(client, admin.email, 503).json()["detail"]
 
 
-def test_brevo_request_and_refusal(client, admin, monkeypatch, caplog):
+def test_brevo_request(client, admin, monkeypatch, caplog):
     monkeypatch.setattr(get_settings(), "brevo_api_key", " secret-key\n")
     monkeypatch.setattr(get_settings(), "mail_from", "sender@example.com")
     calls = []
@@ -136,12 +136,28 @@ def test_brevo_request_and_refusal(client, admin, monkeypatch, caplog):
     monkeypatch.setattr("urllib.request.urlopen", accept)
     forgot(client, admin.email)
     body = json.loads(calls[0].data)
-    assert calls[0].full_url == mail.ENDPOINT and calls[0].get_header("Api-key") == "secret-key"
+    assert calls[0].full_url == mail.BREVO and calls[0].get_header("Api-key") == "secret-key"
     assert body["sender"]["email"] == "sender@example.com" and body["to"] == [{"email": admin.email}]
+
+
+def test_resend_request_and_refusal(client, admin, monkeypatch, caplog):
+    monkeypatch.setattr(get_settings(), "resend_api_key", " secret-key\n")
+    calls = []
+
+    def accept(request, **_):
+        calls.append(request)
+        return io.BytesIO()
+
+    monkeypatch.setattr("urllib.request.urlopen", accept)
+    forgot(client, admin.email)
+    body = json.loads(calls[0].data)
+    assert calls[0].full_url == mail.RESEND and calls[0].get_header("Authorization") == "Bearer secret-key"
+    assert calls[0].get_header("User-agent") and body["to"] == [admin.email]
+    assert body["from"] == f"Sentinel <{mail.RESEND_TEST_SENDER}>"
 
     def refuse(request, **_):
         raise urllib.error.HTTPError(request.full_url, 401, "no", {}, io.BytesIO(b"unauthorized"))
 
     monkeypatch.setattr("urllib.request.urlopen", refuse)
     forgot(client, admin.email)
-    assert "Brevo refused" in caplog.text and "secret-key" not in caplog.text
+    assert "service refused" in caplog.text and "secret-key" not in caplog.text

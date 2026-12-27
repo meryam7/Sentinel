@@ -24,6 +24,8 @@ services:
       - key: ALLOW_REGISTRATION
         value: "true"
       # Password reset e-mails; see "E-mail" in the README.
+      - key: RESEND_API_KEY
+        sync: false
       - key: BREVO_API_KEY
         sync: false
       - key: MAIL_FROM

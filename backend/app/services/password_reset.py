@@ -62,11 +62,12 @@ def request(email: str, ip: str) -> None:
             f"{ignore}\n",
             '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#111;max-width:440px">'
             "<p><strong>Sentinel</strong></p><p>Use this code to choose a new password:</p>"
-            f'<p style="font-size:30px;font-weight:bold;letter-spacing:6px;margin:20px 0">{code}</p>'
+            f'<p style="font-size:30px;font-weight:bold;letter-spacing:6px;color:#6d28d9;margin:20px 0">{code}</p>'
             f"<p>It is valid for {MINUTES} minutes. Do not share it with anyone.</p>"
             f'<p style="color:#666">{ignore}</p></div>')
     except urllib.error.HTTPError as exc:
-        log.error("Brevo refused a password reset e-mail: %s %s", exc.code, exc.read(300).decode(errors="replace"))
+        reason = exc.read(300).decode(errors="replace")
+        log.error("The e-mail service refused a password reset e-mail: %s %s", exc.code, reason)
     except Exception:
         log.exception("Could not send a password reset e-mail")
 
